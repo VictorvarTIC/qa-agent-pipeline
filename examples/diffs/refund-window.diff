@@ -1,0 +1,17 @@
+diff --git a/demopay/refunds/policy.py b/demopay/refunds/policy.py
+index 3f1a2b1..9c4d5e2 100644
+--- a/demopay/refunds/policy.py
++++ b/demopay/refunds/policy.py
+@@ -7,7 +7,7 @@ from demopay.time import days_between
+ from demopay.errors import RefundWindowClosed
+
+-REFUND_WINDOW_DAYS = 90
++REFUND_WINDOW_DAYS = 180
+
+
+ def check_refund_window(payment, requested_at):
+     """Raise RefundWindowClosed if the request is past the refund window."""
+     age_days = days_between(payment.created_at, requested_at)
+-    if age_days > REFUND_WINDOW_DAYS:
++    if age_days > REFUND_WINDOW_DAYS:  # boundary stays inclusive
+         raise RefundWindowClosed(payment_id=payment.id)

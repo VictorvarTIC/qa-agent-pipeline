@@ -1,0 +1,55 @@
+{
+  "scenario": "refund-window",
+  "turns": [
+    {
+      "tag": "clarifier",
+      "text": "{\"questions\": [\"Should the 180-day window apply retroactively to payments made before this change, or only to new payments?\"], \"assumptions\": [\"The extended window applies to all settled payments regardless of payment date.\", \"The window is measured from the payment date and is inclusive at exactly 180 days.\", \"Over-refund, currency, and idempotency rules are unchanged by this ticket.\"]}",
+      "usage": {
+        "input_tokens": 1400,
+        "output_tokens": 170,
+        "cache_write_tokens": 0,
+        "cache_read_tokens": 0
+      }
+    },
+    {
+      "tag": "analyst",
+      "text": "{\"test_cases\": [{\"name\": \"Refund accepted 120 days after payment\", \"type\": \"functional\", \"priority\": \"P1\", \"preconditions\": [\"A settled payment P exists, created 120 days ago\", \"Refund window is 180 days\"], \"steps\": [{\"action\": \"Request a full refund for payment P\", \"expected\": \"HTTP 201; refund status 'requested'\"}, {\"action\": \"Approve the refund\", \"expected\": \"Refund status transitions to 'completed'\"}], \"expected_result\": \"A refund 120 days after payment is accepted and completes\", \"tags\": [\"refund\", \"window\"]}, {\"name\": \"Refund accepted exactly 180 days after payment\", \"type\": \"boundary\", \"priority\": \"P1\", \"preconditions\": [\"A settled payment P created exactly 180 days ago\"], \"steps\": [{\"action\": \"Request a refund for P on day 180\", \"expected\": \"HTTP 201; the request is not rejected\"}], \"expected_result\": \"The inclusive boundary at the 180-day limit is accepted\", \"tags\": [\"refund\", \"boundary\", \"window\"]}, {\"name\": \"Refund currency must match payment currency\", \"type\": \"negative\", \"priority\": \"P2\", \"preconditions\": [\"A settled payment P in EUR\"], \"steps\": [{\"action\": \"Request a refund for P with currency USD\", \"expected\": \"HTTP 422; currency mismatch error\"}], \"expected_result\": \"A refund in a different currency than the payment is rejected\", \"tags\": [\"refund\", \"currency\"]}]}",
+      "usage": {
+        "input_tokens": 3200,
+        "output_tokens": 900,
+        "cache_write_tokens": 2600,
+        "cache_read_tokens": 0
+      }
+    },
+    {
+      "tag": "critic",
+      "text": "{\"findings\": [{\"case_name\": \"ticket\", \"severity\": \"BLOCKER\", \"problem\": \"No case covers AC3: a refund requested 181 days after payment must be rejected with refund_window_closed.\", \"suggestion\": \"Add a negative boundary case at day 181.\"}, {\"case_name\": \"ticket\", \"severity\": \"MAJOR\", \"problem\": \"No regression case confirms AC4: over-refund and idempotency rules are unchanged by the window extension.\", \"suggestion\": \"Add a regression case that over-refund is still blocked.\"}, {\"case_name\": \"Refund accepted 120 days after payment\", \"severity\": \"MINOR\", \"problem\": \"The name could state the expected outcome more explicitly.\", \"suggestion\": \"Optional rename.\"}], \"model_verdict\": \"PASS\"}",
+      "usage": {
+        "input_tokens": 3400,
+        "output_tokens": 320,
+        "cache_write_tokens": 2500,
+        "cache_read_tokens": 0
+      }
+    },
+    {
+      "tag": "reflector",
+      "text": "{\"test_cases\": [{\"name\": \"Refund rejected 181 days after payment\", \"type\": \"boundary\", \"priority\": \"P1\", \"preconditions\": [\"A settled payment P created 181 days ago\", \"Refund window is 180 days\"], \"steps\": [{\"action\": \"Request a refund for P on day 181\", \"expected\": \"HTTP 422; reason refund_window_closed\"}], \"expected_result\": \"One day past the 180-day limit boundary, the refund is rejected with refund_window_closed\", \"tags\": [\"refund\", \"boundary\", \"window\", \"negative\"]}, {\"name\": \"Over-refund still blocked after window change\", \"type\": \"negative\", \"priority\": \"P2\", \"preconditions\": [\"A settled payment P of 100.00 EUR with a prior completed refund of 100.00 EUR\"], \"steps\": [{\"action\": \"Request an additional refund of 0.01 EUR for P\", \"expected\": \"HTTP 422; over-refund is blocked\"}], \"expected_result\": \"Total refunds cannot exceed the payment amount after the window change\", \"tags\": [\"refund\", \"regression\", \"over-refund\"]}]}",
+      "usage": {
+        "input_tokens": 3600,
+        "output_tokens": 520,
+        "cache_write_tokens": 2600,
+        "cache_read_tokens": 0
+      }
+    },
+    {
+      "tag": "critic",
+      "text": "{\"findings\": [], \"model_verdict\": \"PASS\"}",
+      "usage": {
+        "input_tokens": 3800,
+        "output_tokens": 120,
+        "cache_write_tokens": 0,
+        "cache_read_tokens": 2500
+      }
+    }
+  ]
+}

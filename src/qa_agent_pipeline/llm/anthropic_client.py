@@ -33,6 +33,7 @@ class AnthropicClient:
         messages: list[dict],
         tag: str,
         max_tokens: int,
+        response_schema: dict | None = None,  # unused here; the pipeline validates the reply
     ) -> LLMResponse:  # pragma: no cover - requires network + key
         response = self._client.messages.create(
             model=model,

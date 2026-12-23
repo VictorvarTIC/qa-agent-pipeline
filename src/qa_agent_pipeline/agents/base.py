@@ -70,6 +70,7 @@ class Agent:
         settings = settings or Settings()
         system = build_system_blocks(self.rules, FORMAT_REMINDER, context_text)
         messages = [{"role": "user", "content": user_message}]
+        schema = self.schema.model_json_schema()
         last_error: Exception | None = None
 
         for _ in range(2):  # one initial attempt + one retry
@@ -79,6 +80,7 @@ class Agent:
                 messages=messages,
                 tag=self.name,
                 max_tokens=settings.max_tokens,
+                response_schema=schema,
             )
             if cost_tracker is not None:
                 cost_tracker.record(self.name, self.model, response.usage)

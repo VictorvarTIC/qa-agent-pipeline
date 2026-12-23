@@ -55,7 +55,12 @@ class LLMClient(Protocol):
         messages: list[dict],
         tag: str,
         max_tokens: int,
-    ) -> LLMResponse: ...
+        response_schema: dict | None = None,
+    ) -> LLMResponse:
+        """Return a completion. ``response_schema`` is the JSON Schema the reply must match; a
+        backend that can enforce it server-side (e.g. the Claude Code CLI's ``--json-schema``)
+        should, and others may ignore it since the pipeline validates the reply regardless."""
+        ...
 
 
 def approx_tokens(text: str) -> int:

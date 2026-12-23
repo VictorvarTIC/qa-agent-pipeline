@@ -30,7 +30,11 @@ const cases: Case[] = [
       },
       {
         "action": "Approve the refund",
-        "expected": "Refund status transitions to 'completed'"
+        "expected": "Refund status transitions to 'approved'"
+      },
+      {
+        "action": "Settlement processes the payout",
+        "expected": "Payout succeeds; refund status transitions to 'completed'"
       }
     ]
   },

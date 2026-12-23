@@ -6,7 +6,7 @@ The SDK is imported lazily so the package works without it installed.
 
 from __future__ import annotations
 
-from .base import LLMResponse, Usage
+from .base import LLMResponse, TruncatedResponseError, Usage
 
 
 class AnthropicClient:
@@ -41,6 +41,11 @@ class AnthropicClient:
             system=system,
             messages=messages,
         )
+        if getattr(response, "stop_reason", None) == "max_tokens":
+            raise TruncatedResponseError(
+                f"{tag}: the response was cut off at max_tokens={max_tokens}; "
+                "raise QA_MAX_TOKENS and retry"
+            )
         text = "".join(block.text for block in response.content if block.type == "text")
         u = response.usage
         usage = Usage(

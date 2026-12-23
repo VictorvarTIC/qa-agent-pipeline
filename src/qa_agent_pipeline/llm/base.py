@@ -6,6 +6,14 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 
+class TruncatedResponseError(RuntimeError):
+    """A model response was cut off because it hit ``max_tokens`` (stop_reason == "max_tokens").
+
+    Treated separately from a schema failure: the output is incomplete, not malformed, so the fix
+    is to raise ``QA_MAX_TOKENS`` rather than to retry the same request.
+    """
+
+
 @dataclass
 class Usage:
     """Token counts for one call. Cache write/read are tracked separately so cost is honest."""
@@ -36,7 +44,7 @@ class LLMClient(Protocol):
     """A minimal completion interface. ``system`` is a list of content blocks (stable blocks
     first, for prompt caching); ``tag`` names the call site for routing and cost attribution."""
 
-    #: True when token counts are hand-authored (sample responses) rather than measured.
+    #: True when token counts are hand-written (sample responses) rather than measured.
     approximate: bool
 
     def complete(

@@ -25,10 +25,11 @@ class ModelPricing:
     cache_read: float
 
 
-# Source: Anthropic pricing documentation (verified on PRICES_CHECKED_ON).
+# Source: Anthropic pricing documentation (verified on PRICES_CHECKED_ON). USD per 1M tokens.
 # Cache-write is the model's 5-minute cache write (~1.25x input); cache-read is a cache hit.
+# Claude Opus 5.6: input $4 / output $20 / 5m cache-write $5 / cache-hit $0.20 (0.05x input).
 PRICES: dict[str, ModelPricing] = {
-    "claude-opus-5-5": ModelPricing(input=4.00, output=20.00, cache_write=5.00, cache_read=0.20),
+    "claude-opus-5-6": ModelPricing(input=4.00, output=20.00, cache_write=5.00, cache_read=0.20),
     "claude-sonnet-5-5": ModelPricing(input=2.00, output=10.00, cache_write=2.50, cache_read=0.10),
     "claude-haiku-5-5": ModelPricing(input=0.10, output=0.50, cache_write=0.125, cache_read=0.01),
 }
@@ -42,9 +43,9 @@ MIN_CACHEABLE_PREFIX_TOKENS = "512–4096 (model-dependent)"
 # Override any of them with QA_MODEL_<AGENT> in the environment.
 _DEFAULT_AGENT_MODELS = {
     "clarifier": "claude-haiku-5-5",
-    "analyst": "claude-opus-5-5",
-    "critic": "claude-opus-5-5",
-    "reflector": "claude-opus-5-5",
+    "analyst": "claude-opus-5-6",
+    "critic": "claude-opus-5-6",
+    "reflector": "claude-opus-5-6",
 }
 
 

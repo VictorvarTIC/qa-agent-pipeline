@@ -3,10 +3,10 @@ from qa_agent_pipeline.llm.base import Usage
 
 
 def test_cost_of_uses_per_token_prices():
-    # 1M input tokens on Opus 5.5 at $4/1M = $4.00 exactly.
-    assert cost_of("claude-opus-5-5", Usage(input_tokens=1_000_000)) == 4.0
+    # 1M input tokens on Opus 5.6 at $4/1M = $4.00 exactly.
+    assert cost_of("claude-opus-5-6", Usage(input_tokens=1_000_000)) == 4.0
     # Cache read is far cheaper than fresh input.
-    assert cost_of("claude-opus-5-5", Usage(cache_read_tokens=1_000_000)) == 0.20
+    assert cost_of("claude-opus-5-6", Usage(cache_read_tokens=1_000_000)) == 0.20
 
 
 def test_unknown_model_costs_zero():
@@ -15,10 +15,10 @@ def test_unknown_model_costs_zero():
 
 def test_tracker_reports_cache_split_separately():
     tracker = CostTracker(approximate=True)
-    tracker.record("analyst", "claude-opus-5-5",
+    tracker.record("analyst", "claude-opus-5-6",
                    Usage(input_tokens=1000, output_tokens=500,
                          cache_write_tokens=2000, cache_read_tokens=0))
-    tracker.record("critic", "claude-opus-5-5",
+    tracker.record("critic", "claude-opus-5-6",
                    Usage(input_tokens=1000, output_tokens=100,
                          cache_write_tokens=0, cache_read_tokens=2000))
     report = tracker.report()

@@ -1,4 +1,4 @@
-from qa_agent_pipeline.evaluation.scorer import score
+from qa_agent_pipeline.evaluation.scorer import _has_boundary_signal, score
 from qa_agent_pipeline.models import CaseType, Priority, Step, TestCase
 
 
@@ -44,3 +44,29 @@ def test_missing_expectations_lose_step_points():
     )
     result = score([case])
     assert result["breakdown"]["step_expectations"] == 0
+
+
+def test_http_200_is_not_a_boundary_signal():
+    # The bare "0" must not match the "0" inside "200" or "180".
+    assert _has_boundary_signal("expected HTTP 200") is False
+    assert _has_boundary_signal("refund requested after 180 days") is False
+
+
+def test_real_boundary_signals_match_as_whole_words_and_numbers():
+    assert _has_boundary_signal("accepted at the maximum window") is True
+    assert _has_boundary_signal("a refund of 0 is rejected") is True
+    assert _has_boundary_signal("one day beyond the limit") is True
+    assert _has_boundary_signal("minimum amount enforced") is True
+
+
+def test_boundary_case_with_only_http_200_earns_no_boundary_points():
+    # Name/expected carry no real boundary word, only "HTTP 200".
+    cases = [_case("Case A", CaseType.BOUNDARY, expected="HTTP 200 returned")]
+    result = score(cases)
+    assert result["breakdown"]["boundary_signals"] == 0
+
+
+def test_boundary_case_with_a_real_signal_earns_points():
+    cases = [_case("Case A", CaseType.BOUNDARY, expected="at the maximum allowed window")]
+    result = score(cases)
+    assert result["breakdown"]["boundary_signals"] == 15

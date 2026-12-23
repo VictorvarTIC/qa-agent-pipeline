@@ -1,4 +1,4 @@
-"""Offline client that replays hand-authored *sample responses*.
+"""Offline client that replays hand-written *sample responses*.
 
 These responses are written by hand to demonstrate a full run without an API key or network, so
 the token counts and costs they carry are **approximate** — labelled as such everywhere they

@@ -5,7 +5,7 @@ A multi-agent pipeline that turns a ticket and its diff into reviewed manual tes
 them until a code-computed verdict passes — then scores structural coverage and estimates cost. It
 runs fully offline on hand-written **sample responses**, so you can try the whole flow with no API key.
 
-![tests](https://github.com/VictorvarTIC/qa-agent-pipeline/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/victor-vartic/qa-agent-pipeline/actions/workflows/tests.yml/badge.svg)
 · MIT licensed · Python 3.11+
 
 > **Demo domain:** a fictional payment service, **DemoPay** (payments and refunds). All rules,

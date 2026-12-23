@@ -60,12 +60,36 @@ Save the full cases (preconditions, steps, expected results) as Markdown + JSON 
 qa-pipeline demo --out outputs   # run always saves; defaults to outputs/
 ```
 
-A live run against the real model (needs the `[live]` extra and `ANTHROPIC_API_KEY`):
+## Backends
+
+`qa-pipeline run` has two model backends (default `api`); the `ANTHROPIC_API_KEY` check applies only
+to `api`:
+
+- **`api`** — the official Anthropic SDK, authenticated with `ANTHROPIC_API_KEY` (the `[live]`
+  extra). **Not exercised live here** (no key); its code path is covered by unit tests only.
+- **`claude-code`** — runs each agent through the Claude Code CLI (`claude -p`), so a run uses a
+  **Claude subscription** instead of an API key. The call is isolated: the default system prompt is
+  replaced (no CLAUDE.md / memory / env), settings and hooks are off (`--setting-sources ""`), MCP
+  is off (`--strict-mcp-config`), no tools are granted, it runs from an empty temp dir, and
+  `ANTHROPIC_API_KEY` is stripped from the child environment. **Verified live** against a
+  subscription: the invocation, isolation, auth and JSON parsing work. Cost shown for this backend
+  is an **estimate at API prices, not a charge**.
 
 ```bash
+# api backend (default): needs ANTHROPIC_API_KEY and the [live] extra
 pip install -e ".[live]"
 qa-pipeline run examples/tickets/refund-window.md --diff examples/diffs/refund-window.diff
+
+# claude-code backend: uses a Claude subscription, no API key
+qa-pipeline run examples/tickets/refund-window.md \
+  --diff examples/diffs/refund-window.diff --backend claude-code --out outputs
 ```
+
+> **Known limitation, surfaced by a live run:** through `claude -p` there is no API-side
+> structured-output enforcement, and the live model does not reliably emit the strict case schema
+> from the prompt alone — so an end-to-end run can end at the Analyst with a *clean* validation
+> error (the designed behaviour) instead of producing cases. Hardening schema adherence (tolerant
+> parsing, or structured outputs on the `api` backend) is follow-up work.
 
 ## Key decisions
 

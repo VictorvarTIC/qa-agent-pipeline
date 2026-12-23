@@ -14,6 +14,7 @@ from .exporters.file_exporter import save_cases
 from .exporters.file_source import FileTicketSource
 from .exporters.playwright import write_spec
 from .llm.base import TruncatedResponseError
+from .llm.claude_code_client import ClaudeCodeClient, ClaudeCodeError
 from .llm.sample import SampleClient
 from .paths import EXAMPLES_DIR, PLAYWRIGHT_DIR
 from .pipeline.orchestrator import PipelineResult, run_pipeline
@@ -72,7 +73,10 @@ def _print_report(result: PipelineResult, title: str) -> None:
             print(f"  - {d.first} ~ {d.second} ({d.similarity})")
 
     cost = result.cost
-    note = "  (approximate - sample responses)" if cost.get("approximate") else ""
+    if cost.get("approximate"):
+        note = f"  (approximate - {cost.get('note') or 'sample responses'})"
+    else:
+        note = ""
     print(f"\nEstimated cost: ${cost.get('total_usd', 0):.4f}{note}")
     for row in cost.get("rows", []):
         print(
@@ -117,6 +121,11 @@ def _build_live_client():
     return AnthropicClient()
 
 
+def _build_claude_code_client():
+    """Construct the Claude Code (subscription) client. No API key required."""
+    return ClaudeCodeClient()
+
+
 def _map_run_error(exc: BaseException) -> tuple[int, str] | None:
     """Map a live-run exception to (exit_code, short_message), or None if it is not ours to handle.
 
@@ -128,6 +137,8 @@ def _map_run_error(exc: BaseException) -> tuple[int, str] | None:
         )
     if isinstance(exc, AgentOutputError):
         return 1, f"An agent returned output that could not be parsed: {exc}"
+    if isinstance(exc, ClaudeCodeError):
+        return 1, f"The Claude Code backend failed: {exc}"
     try:
         from anthropic import APIError
     except Exception:
@@ -138,14 +149,21 @@ def _map_run_error(exc: BaseException) -> tuple[int, str] | None:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set. A live run needs it; try `qa-pipeline demo` instead.")
-        return 2
-    try:
-        client = _build_live_client()
-    except (ImportError, RuntimeError) as exc:
-        print(f"A live run needs the [live] extra (`pip install -e \".[live]\"`): {exc}")
-        return 2
+    # The ANTHROPIC_API_KEY check applies only to the api backend; claude-code uses a subscription.
+    if args.backend == "api":
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            print(
+                "ANTHROPIC_API_KEY is not set. The api backend needs it; "
+                "try --backend claude-code (subscription) or `qa-pipeline demo`."
+            )
+            return 2
+        try:
+            client = _build_live_client()
+        except (ImportError, RuntimeError) as exc:
+            print(f"A live run needs the [live] extra (`pip install -e \".[live]\"`): {exc}")
+            return 2
+    else:  # claude-code
+        client = _build_claude_code_client()
 
     ticket_path = Path(args.ticket)
     try:
@@ -201,9 +219,15 @@ def main(argv: list[str] | None = None) -> int:
         "--out", help="directory to save full cases (Markdown + JSON); off by default", default=""
     )
 
-    run_parser = sub.add_parser("run", help="run against a real model (needs ANTHROPIC_API_KEY)")
+    run_parser = sub.add_parser("run", help="run against a real model")
     run_parser.add_argument("ticket", help="path to a ticket markdown file")
     run_parser.add_argument("--diff", help="path to a diff file", default="")
+    run_parser.add_argument(
+        "--backend",
+        choices=["api", "claude-code"],
+        default="api",
+        help="model backend: 'api' (ANTHROPIC_API_KEY) or 'claude-code' (Claude subscription)",
+    )
     run_parser.add_argument(
         "--out",
         help=f"directory to save full cases (Markdown + JSON); default {_DEFAULT_OUT_DIR}/",

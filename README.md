@@ -96,6 +96,9 @@ qa-pipeline run examples/tickets/refund-window.md \
 > newline on the argv) and to enforce the schema with `--json-schema` / `structured_output` rather
 > than relying on the prompt alone. Both were verified with a focused probe before the final run.
 
+A full subscription run, kept as evidence with its metadata and a human review of the output, is in
+[`examples/live-run/`](examples/live-run/) (verdict PASS, 15 cases, 93/100, model output unedited).
+
 ## Key decisions
 
 - **The Critic never rewrites.** Finding problems and fixing them are separate jobs done by
@@ -120,7 +123,11 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - The demo runs on **hand-written sample responses**, not a live model, so its token counts and
   costs are **approximate** (and labelled as such).
 - The 0–100 score measures **structural completeness, not correctness**. A human reviews the cases
-  — the pipeline does the legwork and is explicit about what it did not verify.
+  — the pipeline does the legwork and is explicit about what it did not verify. Its boundary check
+  matches boundary *keywords* (`boundary`, `limit`, `0`, …) and **does not recognise bare numeric
+  boundaries** like `"179 days"` / `"181 days"`: in the [live run](examples/live-run/) it credited 4
+  of 8 genuine boundary cases. The score is a floor, not a ceiling — a low boundary score can mean
+  weak phrasing, not missing coverage.
 - Untrusted ticket/diff text is isolated in a data block and any attempt to close that block is
   escaped. This is **defense in depth, not a guarantee** against prompt injection; what the tests
   assert is the code behavior (the block is applied and tags are escaped), not that a model will

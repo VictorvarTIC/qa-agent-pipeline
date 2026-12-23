@@ -18,16 +18,6 @@ Design a focused set of test cases that covers the change:
 Every step's expected result must be observable (a status, a field value, a visible state) — not
 "works correctly".
 
-Strict output format — the pipeline validates it and rejects anything that deviates:
-
-- Use the field name `name`, never `title`. Do not emit an `id` field.
-- `type` is EXACTLY one of: functional, negative, boundary, security, e2e. Never "regression",
-  "exploratory", "smoke", or "integration" — map a regression check to functional or negative.
-- `priority` is EXACTLY one of: P1, P2, P3. Never "high", "medium", or "low".
-- `steps` is an array of OBJECTS, each `{"action": "...", "expected": "..."}` — never an array of
-  plain strings.
-- `preconditions` and `tags` are arrays of strings; `expected_result` is a string.
-
 Reply with ONLY a JSON object of this shape:
 
 {

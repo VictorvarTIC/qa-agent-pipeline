@@ -69,11 +69,13 @@ to `api`:
   extra). **Not exercised live here** (no key); its code path is covered by unit tests only.
 - **`claude-code`** — runs each agent through the Claude Code CLI (`claude -p`), so a run uses a
   **Claude subscription** instead of an API key. The call is isolated: the default system prompt is
-  replaced (no CLAUDE.md / memory / env), settings and hooks are off (`--setting-sources ""`), MCP
-  is off (`--strict-mcp-config`), no tools are granted, it runs from an empty temp dir, and
-  `ANTHROPIC_API_KEY` is stripped from the child environment. **Verified live** against a
-  subscription: the invocation, isolation, auth and JSON parsing work. Cost shown for this backend
-  is an **estimate at API prices, not a charge**.
+  replaced via `--system-prompt-file` (no CLAUDE.md / memory / env), settings and hooks are off
+  (`--setting-sources ""`), MCP is off (`--strict-mcp-config`), no tools are granted (`--tools ""`),
+  slash commands are off, it runs from an empty temp dir, and `ANTHROPIC_API_KEY` is stripped from
+  the child environment. Each agent's JSON Schema is enforced server-side with `--json-schema`, and
+  the result's `structured_output` object is validated against the same Pydantic model. **Verified
+  live** against a subscription — a full run produces test cases end to end. Cost shown for this
+  backend is an **estimate at API prices, not a charge**.
 
 ```bash
 # api backend (default): needs ANTHROPIC_API_KEY and the [live] extra
@@ -85,11 +87,13 @@ qa-pipeline run examples/tickets/refund-window.md \
   --diff examples/diffs/refund-window.diff --backend claude-code --out outputs
 ```
 
-> **Known limitation, surfaced by a live run:** through `claude -p` there is no API-side
-> structured-output enforcement, and the live model does not reliably emit the strict case schema
-> from the prompt alone — so an end-to-end run can end at the Analyst with a *clean* validation
-> error (the designed behaviour) instead of producing cases. Hardening schema adherence (tolerant
-> parsing, or structured outputs on the `api` backend) is follow-up work.
+> **A bug a live run caught:** the first live attempts ended at the Analyst with schema errors. The
+> cause was not the model but the transport — on Windows `claude` is a `.CMD` npm shim, and a
+> multiline `--system-prompt` passed as a command-line argument is truncated by the batch layer at
+> the first newline, dropping most of the prompt *and* every flag placed after it (the isolation
+> flags included). The fix is to pass the prompt through `--system-prompt-file` (a UTF-8 file, no
+> newline on the argv) and to enforce the schema with `--json-schema` / `structured_output` rather
+> than relying on the prompt alone. Both were verified with a focused probe before the final run.
 
 ## Key decisions
 

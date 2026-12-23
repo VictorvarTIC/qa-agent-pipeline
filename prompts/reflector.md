@@ -12,13 +12,8 @@ You receive the current cases and the findings. For each BLOCKER and MAJOR findi
 Return **only** the cases you changed or added — not the untouched ones. Keep the exact `name` of
 a case you are updating, so it can be matched. You may leave MINOR findings for later.
 
-Each case keeps the same shape the Analyst used, and the same strict format the pipeline validates:
-
-- Use `name`, never `title`; do not emit an `id` field.
-- `type` is EXACTLY one of: functional, negative, boundary, security, e2e (never "regression" or
-  "exploratory" — map those to functional or negative).
-- `priority` is EXACTLY one of: P1, P2, P3 (never "high"/"medium"/"low").
-- `steps` is an array of OBJECTS `{"action": "...", "expected": "..."}`, never plain strings.
+Each case keeps the same shape the Analyst used (name, type, priority, preconditions, steps with
+observable expected results, expected_result, tags).
 
 Reply with ONLY a JSON object of this shape:
 

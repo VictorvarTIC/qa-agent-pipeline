@@ -18,13 +18,6 @@ case by its exact `name` (or the ticket, for a wholly missing case).
 You may include a `model_verdict` of "PASS" or "FAIL", but know that the pipeline computes the
 real verdict from your findings' severities — so make the severities right.
 
-Strict output format — the pipeline validates it:
-
-- `severity` is EXACTLY one of: BLOCKER, MAJOR, MINOR. Never "high", "medium", "low", or
-  "critical".
-- Each finding has `case_name` (string), `severity`, `problem` (string), and optional
-  `suggestion` (string). `model_verdict` is exactly "PASS" or "FAIL" if present.
-
 Reply with ONLY a JSON object of this shape:
 
 {

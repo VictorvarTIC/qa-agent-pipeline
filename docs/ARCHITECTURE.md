@@ -76,7 +76,7 @@ spec scaffolds, verified in CI by `tsc --noEmit` and `playwright test --list`.
 
 ## Demo vs live
 
-The pipeline talks to an `LLMClient`. `llm/sample.py` replays hand-authored **sample responses**
+The pipeline talks to an `LLMClient`. `llm/sample.py` replays hand-written **sample responses**
 offline (no key, no network) — its token counts and costs are approximate and labelled as such.
 `llm/anthropic_client.py` is the real client (optional `[live]` extra, `ANTHROPIC_API_KEY`), with
 the model selectable per agent via `QA_MODEL_<AGENT>`.

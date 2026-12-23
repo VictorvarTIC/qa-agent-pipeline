@@ -3,7 +3,7 @@
 A multi-agent pipeline that turns a ticket and its diff into reviewed manual test cases: a
 **Clarifier → Analyst → Critic → Reflector** chain designs the cases, critiques them, and reworks
 them until a code-computed verdict passes — then scores structural coverage and estimates cost. It
-runs fully offline on recorded **sample responses**, so you can try the whole flow with no API key.
+runs fully offline on hand-written **sample responses**, so you can try the whole flow with no API key.
 
 ![tests](https://github.com/VictorvarTIC/qa-agent-pipeline/actions/workflows/tests.yml/badge.svg)
 · MIT licensed · Python 3.11+
@@ -49,8 +49,15 @@ Verdict divergence (code trusted over the model):
   - iteration 1: model said 'PASS', code computed FAIL from the findings
 
 Estimated cost: $0.1324  (approximate - sample responses)
-  - analyst    claude-opus-5-5    in=3200 out=900 cache_w=2600 cache_r=0 $0.0438
-  - critic     claude-opus-5-5    in=3800 out=120 cache_w=0 cache_r=2500 $0.0181
+  - clarifier  claude-haiku-5-5   in=1400 out=170 cache_w=0 cache_r=0 $0.0002
+  - analyst    claude-opus-5-6    in=3200 out=900 cache_w=2600 cache_r=0 $0.0438
+  - critic     claude-opus-5-6    in=3800 out=120 cache_w=0 cache_r=2500 $0.0181
+```
+
+Save the full cases (preconditions, steps, expected results) as Markdown + JSON with `--out`:
+
+```bash
+qa-pipeline demo --out outputs   # run always saves; defaults to outputs/
 ```
 
 A live run against the real model (needs the `[live]` extra and `ANTHROPIC_API_KEY`):
@@ -81,7 +88,7 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Honest limitations
 
-- The demo runs on **hand-authored sample responses**, not a live model, so its token counts and
+- The demo runs on **hand-written sample responses**, not a live model, so its token counts and
   costs are **approximate** (and labelled as such).
 - The 0–100 score measures **structural completeness, not correctness**. A human reviews the cases
   — the pipeline does the legwork and is explicit about what it did not verify.

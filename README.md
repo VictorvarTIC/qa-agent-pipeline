@@ -66,7 +66,8 @@ qa-pipeline demo --out outputs   # run always saves; defaults to outputs/
 to `api`:
 
 - **`api`** — the official Anthropic SDK, authenticated with `ANTHROPIC_API_KEY` (the `[live]`
-  extra). **Not exercised live here** (no key); its code path is covered by unit tests only.
+  extra). **No live API call is made here** (no key); its request shape, usage mapping and
+  `max_tokens` handling are covered by unit tests against a fake SDK (`tests/test_anthropic_client.py`).
 - **`claude-code`** — runs each agent through the Claude Code CLI (`claude -p`), so a run uses a
   **Claude subscription** instead of an API key. The call is isolated: the default system prompt is
   replaced via `--system-prompt-file` (no CLAUDE.md / memory / env), settings and hooks are off

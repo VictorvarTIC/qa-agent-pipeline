@@ -1,0 +1,14 @@
+{
+  "name": "demopay-generated-specs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type-check and list the Playwright spec scaffolds generated from manual cases.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -60,12 +60,44 @@ Save the full cases (preconditions, steps, expected results) as Markdown + JSON 
 qa-pipeline demo --out outputs   # run always saves; defaults to outputs/
 ```
 
-A live run against the real model (needs the `[live]` extra and `ANTHROPIC_API_KEY`):
+## Backends
+
+`qa-pipeline run` has two model backends (default `api`); the `ANTHROPIC_API_KEY` check applies only
+to `api`:
+
+- **`api`** — the official Anthropic SDK, authenticated with `ANTHROPIC_API_KEY` (the `[live]`
+  extra). **No live API call is made here** (no key); its request shape, usage mapping and
+  `max_tokens` handling are covered by unit tests against a fake SDK (`tests/test_anthropic_client.py`).
+- **`claude-code`** — runs each agent through the Claude Code CLI (`claude -p`), so a run uses a
+  **Claude subscription** instead of an API key. The call is isolated: the default system prompt is
+  replaced via `--system-prompt-file` (no CLAUDE.md / memory / env), settings and hooks are off
+  (`--setting-sources ""`), MCP is off (`--strict-mcp-config`), no tools are granted (`--tools ""`),
+  slash commands are off, it runs from an empty temp dir, and `ANTHROPIC_API_KEY` is stripped from
+  the child environment. Each agent's JSON Schema is enforced server-side with `--json-schema`, and
+  the result's `structured_output` object is validated against the same Pydantic model. **Verified
+  live** against a subscription — a full run produces test cases end to end. Cost shown for this
+  backend is an **estimate at API prices, not a charge**.
 
 ```bash
+# api backend (default): needs ANTHROPIC_API_KEY and the [live] extra
 pip install -e ".[live]"
 qa-pipeline run examples/tickets/refund-window.md --diff examples/diffs/refund-window.diff
+
+# claude-code backend: uses a Claude subscription, no API key
+qa-pipeline run examples/tickets/refund-window.md \
+  --diff examples/diffs/refund-window.diff --backend claude-code --out outputs
 ```
+
+> **A bug a live run caught:** the first live attempts ended at the Analyst with schema errors. The
+> cause was not the model but the transport — on Windows `claude` is a `.CMD` npm shim, and a
+> multiline `--system-prompt` passed as a command-line argument is truncated by the batch layer at
+> the first newline, dropping most of the prompt *and* every flag placed after it (the isolation
+> flags included). The fix is to pass the prompt through `--system-prompt-file` (a UTF-8 file, no
+> newline on the argv) and to enforce the schema with `--json-schema` / `structured_output` rather
+> than relying on the prompt alone. Both were verified with a focused probe before the final run.
+
+A full subscription run, kept as evidence with its metadata and a human review of the output, is in
+[`examples/live-run/`](examples/live-run/) (verdict PASS, 15 cases, 93/100, model output unedited).
 
 ## Key decisions
 
@@ -91,7 +123,11 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - The demo runs on **hand-written sample responses**, not a live model, so its token counts and
   costs are **approximate** (and labelled as such).
 - The 0–100 score measures **structural completeness, not correctness**. A human reviews the cases
-  — the pipeline does the legwork and is explicit about what it did not verify.
+  — the pipeline does the legwork and is explicit about what it did not verify. Its boundary check
+  matches boundary *keywords* (`boundary`, `limit`, `0`, …) and **does not recognise bare numeric
+  boundaries** like `"179 days"` / `"181 days"`: in the [live run](examples/live-run/) it credited 4
+  of 8 genuine boundary cases. The score is a floor, not a ceiling — a low boundary score can mean
+  weak phrasing, not missing coverage.
 - Untrusted ticket/diff text is isolated in a data block and any attempt to close that block is
   escaped. This is **defense in depth, not a guarantee** against prompt injection; what the tests
   assert is the code behavior (the block is applied and tags are escaped), not that a model will

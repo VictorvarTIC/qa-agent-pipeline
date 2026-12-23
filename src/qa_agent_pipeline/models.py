@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class CaseType(StrEnum):
@@ -64,6 +64,14 @@ class ClarifierOutput(BaseModel):
 
     questions: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _not_empty(self) -> ClarifierOutput:
+        # An empty `{}` is not a valid clarification: the Clarifier must always state the
+        # assumptions the run proceeds under, and/or the questions a human should answer.
+        if not self.questions and not self.assumptions:
+            raise ValueError("clarifier output is empty: give at least one question or assumption")
+        return self
 
 
 class AnalystOutput(BaseModel):

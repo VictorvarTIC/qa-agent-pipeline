@@ -15,7 +15,9 @@ class QueueClient:
         self._usage = usage or Usage(input_tokens=10, output_tokens=10)
         self.calls: list[str] = []
 
-    def complete(self, *, model, system, messages, tag, max_tokens) -> LLMResponse:
+    def complete(
+        self, *, model, system, messages, tag, max_tokens, response_schema=None
+    ) -> LLMResponse:
         self.calls.append(tag)
         if not self._responses:
             raise AssertionError(f"QueueClient ran out of responses at tag '{tag}'")

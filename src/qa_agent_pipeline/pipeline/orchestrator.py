@@ -80,7 +80,10 @@ def run_pipeline(
     cost_tracker: CostTracker | None = None,
 ) -> PipelineResult:
     settings = settings or Settings()
-    cost = cost_tracker or CostTracker(approximate=getattr(client, "approximate", False))
+    cost = cost_tracker or CostTracker(
+        approximate=getattr(client, "approximate", False),
+        note=getattr(client, "cost_note", ""),
+    )
 
     # Context: merge product + module rules (module wins), then keep only the relevant sections.
     merged = merge(product_sections, module_sections)

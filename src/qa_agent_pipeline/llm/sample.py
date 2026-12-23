@@ -41,6 +41,7 @@ class SampleClient:
         messages: list[dict],
         tag: str,
         max_tokens: int,
+        response_schema: dict | None = None,  # ignored: sample turns are pre-written
     ) -> LLMResponse:
         if self._index >= len(self._turns):
             raise SampleScenarioError(

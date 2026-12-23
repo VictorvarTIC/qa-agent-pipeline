@@ -39,6 +39,7 @@ class CostTracker:
     """Records usage per call and reports per-agent and total cost."""
 
     approximate: bool = False
+    note: str = ""  # why the figure is approximate (e.g. "sample responses" / API-price estimate)
     _rows: list[AgentCost] = field(default_factory=list)
 
     def record(self, agent: str, model: str, usage: Usage) -> None:
@@ -59,6 +60,7 @@ class CostTracker:
         """A serializable summary: one row per call, plus totals and the approximate flag."""
         return {
             "approximate": self.approximate,
+            "note": self.note,
             "rows": [
                 {
                     "agent": r.agent,

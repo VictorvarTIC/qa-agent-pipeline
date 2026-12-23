@@ -12,8 +12,10 @@ _TICKET = cli.EXAMPLES_DIR / "tickets" / "refund-window.md"
 _DIFF = cli.EXAMPLES_DIR / "diffs" / "refund-window.diff"
 
 
-def _args(out):
-    return argparse.Namespace(ticket=str(_TICKET), diff=str(_DIFF), out=str(out))
+def _args(out, backend="api"):
+    return argparse.Namespace(
+        ticket=str(_TICKET), diff=str(_DIFF), out=str(out), backend=backend
+    )
 
 
 # --- item 2: saving full cases -------------------------------------------------------------
@@ -65,7 +67,17 @@ def test_run_out_default_is_outputs_dir():
 
 def test_run_without_key_exits_2(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    assert cli.cmd_run(_args("")) == 2
+    assert cli.cmd_run(_args("")) == 2  # api backend requires the key
+
+
+def test_claude_code_backend_does_not_require_key(monkeypatch, tmp_path):
+    # The ANTHROPIC_API_KEY check must apply only to the api backend.
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(
+        cli, "_build_claude_code_client", lambda: SampleClient.from_file(cli._SAMPLE_FILE)
+    )
+    assert cli.cmd_run(_args(tmp_path, backend="claude-code")) == 0
+    assert (tmp_path / "refund-window.json").exists()
 
 
 def test_run_missing_sdk_exits_2(monkeypatch):

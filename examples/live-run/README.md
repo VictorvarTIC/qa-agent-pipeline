@@ -44,3 +44,12 @@ Issues a human reviewer found in the generated cases (the model was not correcte
 - Covered the **old 90 / 91-day boundary** to prove the previous cutoff no longer has any effect.
 - Recognised that an **earlier refund does not restart the window** — the window is measured from
   the payment, not from the last refund.
+
+## Docs correction after this run
+
+This run predates a fix to the example docs: `examples/docs/demopay/module_refunds/refunds.md` was
+later corrected so the refund-limit sum **excludes both `failed` and `rejected` refunds** (it
+previously said only "non-failed", which counted rejected refunds towards the limit). After that
+correction the model's silent assumption in the fifth finding above is the right behaviour — the
+remaining gap is that the model did not **state** the assumption. The case files here are left as
+they were generated, against the pre-correction docs.
